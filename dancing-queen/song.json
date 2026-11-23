@@ -1,0 +1,40 @@
+{
+  "title": "Dancing Queen",
+  "credit": "ABBA",
+  "instrument": "YDS-120: S11 (soprano, si bemol)",
+  "source": "https://github.com/javier-lopez/sax/releases/download/mirror/dancing-queen.webm",
+  "score": "dancing-queen.mxl",
+  "output": "dancing-queen_playalong.mkv",
+  "layout": {
+    "measures_per_row": 4,
+    "countdown_label": "ESPERA",
+    "countdown_min_bars": 2,
+    "tail_seconds": 5.0,
+    "lead_seconds": 10.5,
+    "_silence": "source brings 1.44s of its own at the head and 10.72s at the tail; these land it near the 12s/15.5s the other songs settled at"
+  },
+  "align": {
+    "quarter_dur": [
+      0.588
+    ],
+    "t0": [
+      2.28
+    ],
+    "head_bars": [
+      0
+    ],
+    "transpose": [
+      10
+    ],
+    "stretch": [],
+    "offset": 0.588,
+    "anchors": [],
+    "entry_window": [
+      19.0,
+      22.0
+    ],
+    "lock": null,
+    "_entry": "the source video reaches bar 9 near 0:20; forcing it before 21s breaks the +10 a Bb instrument requires, which is how 21.10 was settled",
+    "_offset": "one quarter at 102 bpm: the bar was two notes in -- a dotted eighth plus a tied sixteenth -- when the first was due"
+  }
+}

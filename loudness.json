@@ -42,6 +42,16 @@
       "lra": 4.5,
       "true_peak_dbtp": -0.7
     },
+    "dancing-queen": {
+      "audio_sha256": "b8e900c9b03a286087a20f7edb2b18d6c3b1ade6a0f6a0e2967f5339596f6c4c",
+      "commit": "de33568",
+      "duration_s": 248.32,
+      "file": "dancing-queen/dancing-queen_playalong.mkv",
+      "gain_db": 0.0,
+      "integrated_lufs": -17.8,
+      "lra": 3.0,
+      "true_peak_dbtp": -0.3
+    },
     "el-rey-leon": {
       "audio_sha256": "3bdd77f99712591f05cc4c9d7e2eb89a07952251d8f0d0b3a87b6e8d2d4a465a",
       "commit": "0b005cb",
