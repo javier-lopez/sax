@@ -85,6 +85,16 @@ def search(score, wav_path, cfg, log=print):
     bpm_m = score.beats_per_measure
     q_entry = score.pitched[0][0]
 
+    # The ear's window has to steer the search, not sift what it returns. Each
+    # (head, stretch, transpose, quarter) keeps a single t0 -- the argmax below
+    # -- so a window applied to the finished list can only accept or reject t0s
+    # that already won their tempo, which are exactly the ones the ear is
+    # overruling. Worse, the surviving rows differ by TEMPO, so constraining
+    # where the melody enters would quietly re-tempo the song instead of moving
+    # it: on `dancing-queen` that turned a declared and corroborated 102 bpm
+    # into 96.84. Masking t0 before the argmax lets the window do what it says.
+    window = cfg.get("entry_window")
+
     results = []
     for head in cfg["head_bars"]:
         for stretches in _stretch_combos(score, cfg["stretch"]):
@@ -92,6 +102,7 @@ def search(score, wav_path, cfg, log=print):
             # sample each active quarter at its midpoint: most harmonically stable
             oq = np.interp(active + 0.5, xs, ys)
             q_last = float(np.interp(score.q_total, xs, ys))
+            q_entry_q = float(np.interp(q_entry, xs, ys))
             for k in cfg["transpose"]:
                 Tk = np.roll(Ta, int(k), axis=0)
                 for d in ds:
@@ -100,14 +111,20 @@ def search(score, wav_path, cfg, log=print):
                     cos = np.einsum("ca,cta->ta", Tk, Yn[:, fr])
                     sc = np.mean(cos, axis=1)
                     fits = (t0s > -1.0) & (t0s + q_last * d <= audio_dur)
+                    if window:
+                        entries = t0s + q_entry_q * d
+                        fits &= (entries >= window[0]) & (entries <= window[1])
                     sc = np.where(fits, sc, -np.inf)
                     j = int(np.argmax(sc))
                     if np.isfinite(sc[j]):
                         results.append((float(sc[j]), int(head), stretches,
                                         int(k), float(d), float(t0s[j])))
     if not results:
-        raise RuntimeError("no candidate grid fits inside the audio; "
-                           "widen quarter_dur/t0 or check the score length")
+        raise RuntimeError(
+            "no candidate grid fits inside the audio; "
+            "widen quarter_dur/t0 or check the score length"
+            + (f" -- or the entry_window {cfg['entry_window']} may be "
+               "unreachable at any swept tempo" if cfg.get("entry_window") else ""))
 
     results.sort(key=lambda r: -r[0])
     log("\n corr    head  stretch  transp  quarter    bpm     t0     entry")
@@ -117,18 +134,9 @@ def search(score, wav_path, cfg, log=print):
         log(f" {sc:.4f}   {head:>3}   {[e for *_, e in st]!s:>7}  {k:+3d}   "
             f"{d:.3f}s  {60/d:6.2f}  {t0:6.2f}s  {entry:6.2f}s")
 
-    window = cfg.get("entry_window")
     if window:
-        lo, hi = window
-        def entry_of(r):
-            xs, ys = q_map(r[1], r[2], bpm_m, score.q_total)
-            return r[5] + float(np.interp(q_entry, xs, ys)) * r[4]
-        anchored = [r for r in results if lo <= entry_of(r) <= hi]
-        if anchored:
-            log(f"\n{len(anchored)} candidates inside the {lo}-{hi}s entry window")
-            results = anchored
-        else:
-            log(f"\nWARNING: no candidate enters inside {lo}-{hi}s; ignoring the window")
+        log(f"\nevery candidate above is anchored inside the "
+            f"{window[0]}-{window[1]}s entry window")
 
     sc, head, stretches, k, d, t0 = results[0]
     margin = sc - results[1][0] if len(results) > 1 else float("nan")
