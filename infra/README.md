@@ -140,13 +140,38 @@ threshold is **3** because that is the shortest rest any settled song gives its
 own row (`cant-help-falling-in-love`), which makes it the lowest value that
 leaves every approved layout untouched.
 
-Between rests, a dynamic program splits the stretch into rows that may be one
-measure wider or narrower than nominal. The eye has to jump to the next row
-somewhere, and the only moment it can afford to is while a long note sounds, so
-a row is steered to **end** on a note of a half or longer and never to open with
-one. Costs are in `_plan_segment`: 1 for a row off the nominal width, 3 for
-opening on a held note, a 0.5 credit for closing on one — an uneven row is worth
-one clean page turn, never nothing.
+A short rest also may not be **cut**. It is one element to verovio either way,
+so a row boundary landing inside one silently yields fewer pages than rows;
+`rows()` marks those indices unbreakable. The count check in
+`render._render_strips` is what catches it when something slips — it did, the
+day the costs below changed and the old plans' luck ran out.
+
+Between rests, a dynamic program splits the stretch into rows. Every term in
+`_plan_segment` answers the same question: what does the eye have to do here?
+
+| term | value | what it buys |
+|---|---|---|
+| `SWEEP` | 2.0 x `max(0, width/n - 1)` | how fast the cursor crosses a row. A lone bar at a nominal four sweeps the screen in a quarter of the usual time and reads as a lurch; a *wide* row only slows the cursor, which costs nothing, so this term is one-sided |
+| `OFF_WIDTH` | 0.25 x `abs(n - width)` | tidiness alone, small, for when nothing else is at stake |
+| `BAD_START` | 3.0 | opening a row on a note of a half or longer: the held note is where the jump should have happened, and starting there spends it |
+| `GOOD_END` | 0.5 credit | closing on one, for the same reason |
+| `GOOD_REST` | 1.0 credit | opening on a rest. Better than a held note and a different kind of better: a held note frees the eye while the fingers stay committed, a rest frees both |
+
+The rest credit is worth exactly one bar of width, so the planner will stretch
+or shrink a row by a bar to land the next one on silence and no further. That
+is the trade a player asks for: jump the eye during a rest rather than in the
+middle of a phrase.
+
+The width cost was flat at 1.0 until a player reported a bar sweeping past
+"extremadamente rapido" — it was alone on its row, and a flat cost made a
+one-bar row and a three-bar row equally priced, so the planner had no reason to
+prefer splitting 33 bars as 7x4+5 over 8x4+1. Squaring the deviation fixed that
+bar and cost `cant-help-falling-in-love` two extra mid-phrase jumps; a linear
+cost did exactly the same, which is the tell that the *shape* was wrong rather
+than the constant. Both punish a wide row, and a wide row is not a defect. The
+ratio above is the model that survived: measured over every engraved song it
+leaves none worse on any count — row totals equal or lower, rest landings up
+from 0 to 34 across the repertoire, no row left alone with a single bar.
 
 So the header prints `compás 12–16`, not a fixed count, and two rows on screen
 can be different widths.

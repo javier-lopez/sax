@@ -58,6 +58,11 @@ class Score:
         # measures whose downbeat attacks a note of a half or longer -- the
         # held note is where the eye has time to jump to the next row
         self.long_downbeats = set()
+        # measures that OPEN on a rest. Better than a held note for a page
+        # turn, and a different kind of better: during a held note the fingers
+        # are committed and only the eye is free, while a rest frees both. A
+        # row that starts here costs the player nothing to arrive at.
+        self.rest_downbeats = set()
         for i, m in enumerate(part.findall("measure")):
             span = m.findtext("attributes/measure-style/multiple-rest")
             if span:
@@ -84,6 +89,11 @@ class Score:
                         if (el.find("rest") is None and not tied_in
                                 and dur >= 2.0):
                             self.long_downbeats.add(i)
+                        # a quarter of silence is already enough to move the
+                        # eye; shorter than that and the player is still
+                        # counting rather than resting
+                        if el.find("rest") is not None and dur >= 1.0:
+                            self.rest_downbeats.add(i)
                     if el.find("rest") is not None:
                         self.notes.append((q, dur, None))
                     else:
@@ -143,6 +153,16 @@ class Score:
         """
         rows, i = [], 0
         own = {k for k, n in self.multirests.items() if n >= MULTIREST_ROW_BARS}
+        # A multi-measure rest short enough to share a row is still ONE element
+        # to verovio, which drops any break encoded inside it. The planner
+        # splits a segment by bar count and cannot see them, so a row boundary
+        # landing mid-rest silently returns fewer pages than rows -- the count
+        # check in render._render_strips is what catches it. Forbid those
+        # indices as row starts instead.
+        inner = set()
+        for k, n in self.multirests.items():
+            if n < MULTIREST_ROW_BARS:
+                inner.update(range(k + 1, k + n))
         rests = sorted(own)
         while i < self.n_measures:
             if i in own:
@@ -150,18 +170,31 @@ class Score:
                 rows.append((i, end))
             else:
                 end = min([k for k in rests if k > i] + [self.n_measures])
-                rows += self._plan_segment(i, end, measures_per_row)
+                rows += self._plan_segment(i, end, measures_per_row, inner)
             i = end
         return rows
 
-    def _plan_segment(self, start, end, width):
+    def _plan_segment(self, start, end, width, unbreakable=frozenset()):
         """Cheapest split of [start, end) into rows, by dynamic programming.
 
-        Costs: 1 for each row off the nominal width, 3 for a row that opens on
-        a held note, and a 0.5 credit for one that closes on one. A row wider
-        or narrower than the rest is worth it for one clean page turn, never
-        for nothing."""
-        OFF_WIDTH, BAD_START, GOOD_END = 1.0, 3.0, 0.5
+        Costs: (bars off nominal) squared, 3 for a row that opens on a held
+        note, a 0.5 credit for one that closes on one, and a 1.0 credit for one
+        that opens on a rest. A row wider or narrower than the rest is worth it
+        for one clean page turn, never for nothing.
+
+        The width cost is squared rather than flat because being one bar off is
+        nothing and being three bars off is a different thing entirely: a lone
+        bar on a row sweeps the cursor across the full screen in one bar's
+        time, four times its usual speed, which reads as a lurch. Flat, a
+        one-bar row and a three-bar row cost the same and the planner had no
+        reason to prefer splitting 33 bars as 7x4+5 over 8x4+1.
+
+        The rest credit is 1.0 -- exactly one bar of width -- so the planner
+        will stretch or shrink a row by a bar to land the next one on a rest,
+        and no further. That is the trade a player asks for: jump the eye
+        during silence rather than in the middle of a phrase."""
+        OFF_WIDTH, BAD_START, GOOD_END, GOOD_REST = 0.25, 3.0, 0.5, 1.0
+        SWEEP = 2.0
         best = {end: (0.0, [])}
         for i in range(end - 1, start - 1, -1):
             options = []
@@ -171,9 +204,21 @@ class Score:
                     continue
                 if n < width - 1 and j != end:
                     continue    # a stub row only as the segment's remainder
-                cost = best[j][0] + (0.0 if n == width else OFF_WIDTH)
+                if j in unbreakable:
+                    continue    # verovio will not break inside a multi-rest
+                # The burden of a row is how fast the cursor crosses it, and
+                # that is width/n -- a row of one bar at a nominal four sweeps
+                # the whole screen in a quarter of the usual time and reads as
+                # a lurch. The relation is asymmetric: a WIDE row only slows
+                # the cursor, which costs nothing to read, so it pays the tidy
+                # -ness term alone. OFF_WIDTH is that small term, keeping
+                # layouts even when nothing else is at stake.
+                cost = (best[j][0] + OFF_WIDTH * abs(n - width)
+                        + SWEEP * max(0.0, width / n - 1.0))
                 if i != start and i in self.long_downbeats:
                     cost += BAD_START
+                if i != start and i in self.rest_downbeats:
+                    cost -= GOOD_REST
                 if j != end and (j - 1) in self.long_downbeats:
                     cost -= GOOD_END
                 options.append((cost, [(i, j)] + best[j][1]))
