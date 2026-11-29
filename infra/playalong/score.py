@@ -57,7 +57,11 @@ class Score:
         self.multirests = {}      # measure index -> bars the rest spans
         # measures whose downbeat attacks a note of a half or longer -- the
         # held note is where the eye has time to jump to the next row
-        self.long_downbeats = set()
+        # measure index -> quarters the downbeat note lasts. A set would say
+        # only "long enough"; the eye needs to know HOW long, because on a
+        # stretch where every bar opens on a held note every break looks
+        # equally good and the planner ends up choosing on width alone.
+        self.long_downbeats = {}
         # measures that OPEN on a rest. Better than a held note for a page
         # turn, and a different kind of better: during a held note the fingers
         # are committed and only the eye is free, while a rest frees both. A
@@ -88,7 +92,7 @@ class Score:
                                       for t in el.findall("tie"))
                         if (el.find("rest") is None and not tied_in
                                 and dur >= 2.0):
-                            self.long_downbeats.add(i)
+                            self.long_downbeats[i] = dur
                         # a quarter of silence is already enough to move the
                         # eye; shorter than that and the player is still
                         # counting rather than resting
@@ -215,12 +219,18 @@ class Score:
                 # layouts even when nothing else is at stake.
                 cost = (best[j][0] + OFF_WIDTH * abs(n - width)
                         + SWEEP * max(0.0, width / n - 1.0))
+                # Weighted by how much time the note actually buys. A whole
+                # note at 105 bpm gives the eye 2.3s to move and a dotted half
+                # 1.7s; flat terms call those the same and the planner cannot
+                # prefer the better break. Squaring the ratio to the two-
+                # quarter threshold separates them by enough to outweigh a
+                # bar of width, which is what it costs to move the break.
                 if i != start and i in self.long_downbeats:
-                    cost += BAD_START
+                    cost += BAD_START * (self.long_downbeats[i] / 2.0) ** 2
                 if i != start and i in self.rest_downbeats:
                     cost -= GOOD_REST
                 if j != end and (j - 1) in self.long_downbeats:
-                    cost -= GOOD_END
+                    cost -= GOOD_END * (self.long_downbeats[j - 1] / 2.0) ** 2
                 options.append((cost, [(i, j)] + best[j][1]))
             if options:
                 best[i] = min(options, key=lambda o: o[0])
