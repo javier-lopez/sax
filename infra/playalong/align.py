@@ -65,6 +65,25 @@ def _stretch_combos(score, spec):
     return list(itertools.product(*per))
 
 
+def _anchor_q(score, m):
+    """Score position of an anchor, in quarters. A fraction means part-way.
+
+    `16.8` is four fifths of the way through bar 16 -- for this score, the
+    start of its fifth beat. Measure resolution is enough for a performance
+    that merely breathes, but not for a fermata: the hold sits at the END of
+    its bar, and an anchor that can only be placed at the barline smears that
+    time evenly across every beat, so the cursor crawls through the notes the
+    player is actually reading and the error peaks right where the hold
+    begins. A fraction puts the knot where the event is.
+    """
+    whole = int(m)
+    frac = float(m) - whole
+    q = score.measure_q(whole - 1)
+    if frac:
+        q += frac * (score.measure_q(whole) - q)
+    return q
+
+
 def search(score, wav_path, cfg, log=print):
     """Return the winning structure dict."""
     T = score.harmony_template()
@@ -190,7 +209,7 @@ def build_sync_map(score, structure, out_path):
     off = structure.get("offset", 0.0)
     anchors = structure.get("anchors") or []
     if anchors:
-        aq = [score.measure_q(int(m) - 1) for m, _ in anchors]
+        aq = [_anchor_q(score, m) for m, _ in anchors]
         av = [float(v) for _, v in anchors]
         order = np.argsort(aq)
         aq = np.asarray(aq)[order]
@@ -225,7 +244,7 @@ def run(song, score, log=print):
     structure["offset"] = cfg.get("offset", 0.0)
     structure["anchors"] = cfg.get("anchors") or []
     if structure["anchors"]:
-        log("ear anchors: " + ", ".join(f"m{int(m)}{v:+.3f}s"
+        log("ear anchors: " + ", ".join(f"m{m:g}{v:+.3f}s"
                                         for m, v in structure["anchors"]))
     elif structure["offset"]:
         log(f"applying ear offset {structure['offset']:+.3f}s to the whole map")
