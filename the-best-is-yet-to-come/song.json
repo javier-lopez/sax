@@ -1,0 +1,299 @@
+{
+  "title": "The Best Is Yet To Come",
+  "credit": "Rika Muranaka",
+  "instrument": "YDS-120: S11 (soprano, si bemol)",
+  "source": "https://github.com/javier-lopez/sax/releases/download/mirror/the-best-is-yet-to-come.webm",
+  "score": "the-best-is-yet-to-come.mxl",
+  "output": "the-best-is-yet-to-come_playalong.mkv",
+  "layout": {
+    "measures_per_row": 6,
+    "countdown_label": "ESPERA",
+    "countdown_min_bars": 2,
+    "tail_seconds": 6.3,
+    "cursor_lag_seconds": 0.25,
+    "_cursor": "a quarter of a second behind the sound, the player's own constant",
+    "_rows": "6, not the default 4: from bar 29 the music is half and whole notes, and four bars of that empty a row in 10.7s -- a jump of the eye every ten seconds to read three notes. Six holds 14.1s and costs the dense opening nothing, its worst row staying at 24 noteheads either way",
+    "lead_seconds": 8.7,
+    "_silence": "source brings 3.26s of its own at the head and 9.23s at the tail; these land it near the 12s/15.5s the other songs settled at"
+  },
+  "align": {
+    "_tempo": "the score changes tempo six times; 116 bpm from bar 29 covers 128 of 156 bars and nearly every note, so the sweep centres there and the slow opening is corrected with anchors",
+    "quarter_dur": [
+      0.5172
+    ],
+    "t0": [
+      49.576
+    ],
+    "head_bars": [
+      0
+    ],
+    "transpose": [
+      10
+    ],
+    "stretch": [],
+    "offset": 0.0,
+    "anchors": [
+      [
+        1,
+        -45.891
+      ],
+      [
+        5,
+        -39.286
+      ],
+      [
+        7,
+        -36.344
+      ],
+      [
+        9,
+        -33.581
+      ],
+      [
+        13,
+        -26.697
+      ],
+      [
+        15,
+        -22.774
+      ],
+      [
+        16,
+        -21.123
+      ],
+      [
+        16.8,
+        -19.568
+      ],
+      [
+        17,
+        -17.389
+      ],
+      [
+        29,
+        0.911
+      ],
+      [
+        37,
+        1.121
+      ],
+      [
+        39,
+        1.082
+      ],
+      [
+        45,
+        1.11
+      ],
+      [
+        52,
+        1.628
+      ],
+      [
+        55,
+        1.702
+      ],
+      [
+        67,
+        2.11
+      ],
+      [
+        73,
+        2.543
+      ],
+      [
+        76,
+        3.068
+      ],
+      [
+        80,
+        3.325
+      ],
+      [
+        82,
+        3.465
+      ],
+      [
+        83,
+        3.405
+      ],
+      [
+        84,
+        3.805
+      ],
+      [
+        85,
+        3.829
+      ],
+      [
+        88,
+        3.854
+      ],
+      [
+        89,
+        4.244
+      ],
+      [
+        91,
+        3.986
+      ],
+      [
+        93,
+        4.838
+      ],
+      [
+        109,
+        4.418
+      ],
+      [
+        111.0,
+        4.423
+      ],
+      [
+        111.5,
+        4.491
+      ],
+      [
+        112,
+        4.282
+      ],
+      [
+        113.0,
+        4.46
+      ],
+      [
+        114.0,
+        4.38
+      ],
+      [
+        116.0,
+        4.736
+      ],
+      [
+        118.0,
+        4.691
+      ],
+      [
+        118.75,
+        4.406
+      ],
+      [
+        118.875,
+        4.617
+      ],
+      [
+        119.0,
+        4.57
+      ],
+      [
+        120.75,
+        4.825
+      ],
+      [
+        120.875,
+        4.585
+      ],
+      [
+        127.0,
+        5.48
+      ],
+      [
+        129.0,
+        5.571
+      ],
+      [
+        129.25,
+        5.601
+      ],
+      [
+        129.625,
+        5.387
+      ],
+      [
+        132.0,
+        5.672
+      ],
+      [
+        133.0,
+        5.534
+      ],
+      [
+        138.0,
+        6.134
+      ],
+      [
+        140.0,
+        6.05
+      ],
+      [
+        141.0,
+        6.18
+      ],
+      [
+        142.0,
+        6.397
+      ],
+      [
+        142.75,
+        6.193
+      ],
+      [
+        143.0,
+        6.183
+      ],
+      [
+        144.0,
+        6.581
+      ],
+      [
+        145.0,
+        6.461
+      ],
+      [
+        145.625,
+        6.45
+      ],
+      [
+        146.0,
+        6.34
+      ],
+      [
+        146.75,
+        6.639
+      ],
+      [
+        146.875,
+        6.689
+      ],
+      [
+        147.0,
+        6.48
+      ],
+      [
+        148.0,
+        7.292
+      ],
+      [
+        153,
+        10.417
+      ],
+      [
+        154,
+        10.748
+      ],
+      [
+        155,
+        12.108
+      ],
+      [
+        156,
+        15.373
+      ]
+    ],
+    "entry_window": null,
+    "lock": null,
+    "_anchors": "a live piano, measured stretch by stretch with a chained search so each window is centred by the tempo the previous one found. Only fits correlating at 0.58 or better are kept; the rest interpolate. The phase is the player's, settled by eye at bars 29 and 36",
+    "_fermata": "16.8 is the fifth beat of bar 16, where the fermata begins: without it the hold's time smears across the whole bar and the cursor crawls through the notes before it",
+    "_tail": "from bar 93 the map is computed: the piano score declares one tempo to bar 153 and a 100/70/45 ritardando over the last three bars, pinned by the measured bar 92 and by where the recording stops. Bar 109 is measured and breaks that into two -- the sixteen-bar interlude runs at the scores 120 while the piano plays alone, and the melody returns nearer 109"
+  }
+}

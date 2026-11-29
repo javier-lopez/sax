@@ -142,6 +142,16 @@
       "lra": 3.9,
       "true_peak_dbtp": 0.5
     },
+    "the-best-is-yet-to-come": {
+      "audio_sha256": "9d9ea8d092c871893e945a027e0db49d536baa1b471e9f5f3ba7f2d8432f72a2",
+      "commit": "240cf97",
+      "duration_s": 410.37,
+      "file": "the-best-is-yet-to-come/the-best-is-yet-to-come_playalong.mkv",
+      "gain_db": 0.0,
+      "integrated_lufs": -17.9,
+      "lra": 12.1,
+      "true_peak_dbtp": -1.6
+    },
     "what-a-wonderful-world": {
       "audio_sha256": "989e0bec4f2d9fadd6ff4426e95e190a6c597d5aa340e4c57c72f3aa8c538d70",
       "commit": "0b005cb",
