@@ -4,6 +4,7 @@
 #   ./infra/run.sh reloj                     # fetch + align + render
 #   ./infra/run.sh reloj align preview       # just re-fit and eyeball it
 #   ./infra/run.sh loudness [song]           # levels across the repertoire
+#   ./infra/run.sh test                      # the pipeline's own tests
 #
 # Everything the pipeline needs lives in the song dir; nothing is installed on
 # the host.
@@ -14,7 +15,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(dirname "$here")
 
 if [ $# -lt 1 ]; then
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 # `new` scaffolds a song directory and takes it as far as a clip to listen to,
@@ -53,6 +54,16 @@ if [ "$1" = "loudness" ]; then
         -e "SAX_COMMIT=$(git -C "$root" rev-parse --short HEAD 2>/dev/null || true)" \
         --entrypoint python3 \
         "$IMAGE" -m playalong.loudness /work "$@"
+fi
+
+if [ "$1" = "test" ]; then
+    docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$here"
+    exec docker run --rm \
+        --user "$(id -u):$(id -g)" \
+        -e PYTHONDONTWRITEBYTECODE=1 \
+        -v "$here:/infra:ro" \
+        --entrypoint python3 \
+        "$IMAGE" -m unittest discover -s /infra/tests
 fi
 
 song=$1; shift

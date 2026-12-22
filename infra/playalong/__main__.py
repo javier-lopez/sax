@@ -100,29 +100,26 @@ def main(argv):
         return 0
 
     score = _prepare(song)
-    src = None
+    # every stage reads the recording, and each of these is cached
+    recording = audio.local_or_fetch(song)
+    src = audio.trimmed(song, recording)
+    audio.to_wav(src, song.wav)
 
     if "fetch" in stages:
-        src = audio.trimmed(song, audio.local_or_fetch(song))
-        audio.to_wav(src, song.wav)
         print(f"audio: {src} ({audio.duration(src):.1f}s)")
 
     if "align" in stages:
-        align.run(song, score)
+        align.run(song, score, recording)
 
     if "clip" in stages and len(span) != 2:
         print("clip needs two times: ./run.sh <song> clip 10 30")
         return 2
 
     if {"preview", "render", "clip"} & set(stages):
-        import json
-        with open(song.sync_map) as f:
-            sync = json.load(f)
+        sync = align.current(song, score, recording)
         if "preview" in stages:
             render.preview(song, score, sync)
         if {"render", "clip"} & set(stages):
-            if src is None:
-                src = audio.trimmed(song, audio.local_or_fetch(song))
             mux = src
             if song.loudness:
                 mux = mix.level(src, os.path.join(song.build, "levelled.opus"),

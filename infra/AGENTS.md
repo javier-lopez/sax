@@ -326,6 +326,8 @@ at whether it is the *only* maximum.
 | a loudness change is inaudible | it was smaller than 3 dB | do not probe again at the same size; double it |
 | countdown appears where the player is playing | `countdown_min_bars` too low, or the offset is far off | settle the offset first |
 | two `audio.*` files in `build/` | a half-finished fetch | delete both and re-fetch; the muxer must never choose between formats |
+| `no width for notehead ...` or `ships without the ... music font` | the image has a verovio other than the pinned one | rebuild from `requirements.txt`; if the bump was deliberate, fix `_glyph_widths` or the font and run `./infra/run.sh test` |
+| `sync_map.json does not match song.json ... align.lock is set` | the lock, `offset` or score changed after the map was built | decide which one is right; only then run `align`, which rebuilds the map from the lock |
 
 ## Conventions
 

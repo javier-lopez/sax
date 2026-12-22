@@ -24,6 +24,9 @@ import verovio
 from PIL import Image, ImageDraw, ImageFont
 
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# MuseScore's own face, so the video reads like the editor the scores are
+# written in
+MUSIC_FONT = "Leland"
 RED = (204, 17, 17)
 HEADER_H = 150
 SLOT_GAP = 40
@@ -113,6 +116,9 @@ def _final_barline_x(svg):
     the strip stops."""
     hits = list(re.finditer(r'class="barLine"[^>]*>\s*<path d="M([0-9.]+)', svg))
     if not hits:
+        if 'class="barLine"' in svg:
+            raise RuntimeError("verovio drew a barline this parser cannot read; "
+                               "the cursor would stop in the wrong place")
         return None
     m = hits[-1]
     return float(m.group(1)) + _ancestor_dx(svg, m.start())
@@ -131,7 +137,7 @@ def _drop_courtesy_clefs(svg):
     out = []
     pos = 0
     seen = 0
-    for m in re.finditer(r'<g id="[^"]+" class="clef">', svg):
+    for m in re.finditer(r'<g\b[^>]*\bclass="clef"[^>]*(?<!/)>', svg):
         if m.start() < pos:
             continue
         seen += 1
@@ -153,9 +159,14 @@ def _drop_courtesy_clefs(svg):
 
 
 def _glyph_widths(svg):
-    """Width of each music glyph defined in this SVG, in glyph units."""
+    """Width of each music glyph defined in this SVG, in glyph units.
+
+    Up to 6.4 verovio defines a glyph as a <g id> around a <path>; from 6.5 the
+    id sits on the <path> itself.
+    """
     out = {}
-    for gid, d in re.findall(r'<g id="(E[0-9A-F]{3}-[^"]+)">\s*<path[^>]*d="([^"]+)"', svg):
+    for gid, d in re.findall(r'<(?:g|path)\b[^>]*?\bid="(E[0-9A-F]{3}-[^"]+)"[^>]*?'
+                             r'(?:>\s*<path\b[^>]*?)?\sd="([^"]+)"', svg):
         out[gid] = _path_right_edge(d)
     return out
 
@@ -167,6 +178,10 @@ def _note_xy(svg, nid, widths):
     anchor makes it touch the note half a notehead early -- ~0.1s at a ballad
     tempo, which reads as "the bar says play before the note actually sounds".
     Centring on the glyph fixes it at any tempo or scale.
+
+    A head whose width cannot be found is an error, not a head to leave
+    uncentred: every note would be off by the same half, which no count of
+    located notes can show.
     """
     i = svg.find(f'<g id="{nid}"')
     if i < 0:
@@ -175,18 +190,31 @@ def _note_xy(svg, nid, widths):
     window = svg[i:i + 2000]
     m = re.search(r'translate\(([-0-9.]+),\s*([-0-9.]+)\)', window)
     if not m:
-        m = re.search(r'\bx="([-0-9.]+)"\s+y="([-0-9.]+)"', window)
-        return (float(m.group(1)) + dx, float(m.group(2))) if m else None
+        return None
     x, y = float(m.group(1)) + dx, float(m.group(2))
     href = re.search(r'xlink:href="#(E[0-9A-F]{3}-[^"]+)"', window)
     sc = re.search(r'scale\(([-0-9.]+)', window[m.end():m.end() + 60])
-    if href and href.group(1) in widths:
-        x += widths[href.group(1)] * (float(sc.group(1)) if sc else 1.0) / 2.0
+    if not href or not widths.get(href.group(1)):
+        raise RuntimeError(
+            f"no width for notehead {href.group(1) if href else '(no glyph)'} of "
+            f"note {nid}: verovio's SVG changed shape and the cursor would touch "
+            "every note half a head early; fix _glyph_widths")
+    x += widths[href.group(1)] * (float(sc.group(1)) if sc else 1.0) / 2.0
     return x, y
+
+
+def _require_font(tk, name):
+    """Verovio only warns when it does not have the face it was asked for, and
+    engraves in another one."""
+    if not os.path.exists(os.path.join(tk.getResourcePath(), f"{name}.xml")):
+        raise RuntimeError(
+            f"verovio {tk.getVersion()} ships without the {name} music font; "
+            "use the version requirements.txt pins")
 
 
 def _render_strips(rows_xml, n_rows, width):
     tk = verovio.toolkit()
+    _require_font(tk, MUSIC_FONT)
     tk.setOptions({
         "breaks": "encoded",
         "pageWidth": 1650,
@@ -202,9 +230,7 @@ def _render_strips(rows_xml, n_rows, width):
         # a solid bar spanning the measure, which is what a player reads as
         # "wait this many bars"; the default glyph form draws a stub
         "multiRestStyle": "block",
-        # MuseScore's own face, so the video reads like the editor the scores
-        # are written in
-        "font": "Leland",
+        "font": MUSIC_FONT,
         # verovio's default ties between adjacent notes are hairline cups that
         # vanish at reading distance; these read as arcs
         "tieMidpointThickness": 0.9,

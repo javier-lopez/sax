@@ -13,6 +13,7 @@ quarters it predicts. Only quarters carrying melody are scored; rests are
 evidence-free and would just dilute the correlation.
 """
 
+import hashlib
 import itertools
 import json
 import os
@@ -189,7 +190,7 @@ def _locked(score, cfg):
     return lock
 
 
-def build_sync_map(score, structure, out_path):
+def build_sync_map(score, structure):
     """Freeze the structure into the only artefact the renderer reads:
     quarter -> seconds knots, plus measure downbeats."""
     xs, ys = q_map(structure["head_bars"],
@@ -228,13 +229,97 @@ def build_sync_map(score, structure, out_path):
     data = {"q_total": score.q_total,
             "beats_per_measure": score.beats_per_measure,
             "structure": structure, "knots": knots, "measures": measures}
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w") as f:
-        json.dump(data, f, indent=1)
     return data
 
 
-def run(song, score, log=print):
+def _sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def _inputs(song, recording):
+    """Everything a sync map depends on, stamped into the map itself.
+
+    Files go in by content and not by date: a map is a settled thing, and a
+    fresh checkout or a second download of the same bytes must not reopen it.
+    """
+    stamp = {"align": {k: v for k, v in song.align.items()
+                       if not k.startswith("_")},
+             "score": _sha256(song.score_file), "source": song.source,
+             "recording": _sha256(recording),
+             "trim_seconds": song.trim_seconds, "v": 1}
+    return json.loads(json.dumps(stamp))
+
+
+def _write(song, data, stamp):
+    with open(song.sync_map, "w") as f:
+        json.dump({**data, "inputs": stamp}, f, indent=1)
+
+
+def disagreement(song, score, data):
+    """What in this map contradicts song.json or the score, or None.
+
+    For a map that carries no stamp, or one whose stamp no longer matches: the
+    structure it records is enough to rebuild it and compare.
+    """
+    cfg, have = song.align, data["structure"]
+    for key in ("offset", "anchors"):
+        want = cfg.get(key) or (0.0 if key == "offset" else [])
+        if (have.get(key) or type(want)()) != want:
+            return f"{key} is {have.get(key)} in the map, {want} in song.json"
+    if cfg.get("lock"):
+        for key, want in _locked(score, cfg).items():
+            if key != "corr" and have.get(key) != want:
+                return f"{key} is {have.get(key)} in the map, {want} in the lock"
+    else:
+        for key in ("quarter_dur", "t0"):
+            if np.min(np.abs(_sweep(cfg[key]) - have[key])) > 1e-6:
+                return f"{key} {have[key]} is not among song.json's {cfg[key]}"
+        for key in ("head_bars", "transpose"):
+            if have[key] not in cfg[key]:
+                return f"{key} {have[key]} is not among song.json's {cfg[key]}"
+        combos = [[list(s) for s in c] for c in _stretch_combos(score, cfg["stretch"])]
+        if have["stretch"] not in combos:
+            return f"stretch {have['stretch']} is not among song.json's"
+    fresh = build_sync_map(score, have)["knots"]
+    if len(fresh) != len(data["knots"]):
+        return "the score has a different length"
+    worst = max(abs(a[1] - b[1]) for a, b in zip(fresh, data["knots"]))
+    if worst > 1e-3:
+        return f"its knots sit up to {worst:.3f}s from its own structure"
+    return None
+
+
+def current(song, score, recording, log=print):
+    """The song's sync map, re-aligned first if its inputs have changed.
+
+    A locked map is the exception: it was settled by hand, so one that no
+    longer matches stops the run instead of being replaced.
+    """
+    if not os.path.exists(song.sync_map):
+        return run(song, score, recording, log=log)
+    with open(song.sync_map) as f:
+        data = json.load(f)
+    stamp, had = _inputs(song, recording), data.pop("inputs", None)
+    if had == stamp:
+        return data
+    locked = bool(song.align.get("lock"))
+    if had is None or locked:
+        why = disagreement(song, score, data)
+        if why is None:
+            _write(song, data, stamp)
+            return data
+        if locked:
+            raise RuntimeError(
+                f"{song.sync_map} does not match song.json ({why}) and "
+                "align.lock is set; run the align stage to rebuild it from the lock")
+    else:
+        why = ", ".join(k for k in stamp if had.get(k) != stamp[k]) + " changed"
+    log(f"sync map is out of date ({why}); re-aligning")
+    return run(song, score, recording, log=log)
+
+
+def run(song, score, recording, log=print):
     cfg = song.align
     if cfg.get("lock"):
         structure = _locked(score, cfg)
@@ -248,7 +333,8 @@ def run(song, score, log=print):
                                         for m, v in structure["anchors"]))
     elif structure["offset"]:
         log(f"applying ear offset {structure['offset']:+.3f}s to the whole map")
-    data = build_sync_map(score, structure, song.sync_map)
+    data = build_sync_map(score, structure)
+    _write(song, data, _inputs(song, recording))
     entry = float(np.interp(score.pitched[0][0],
                             [k[0] for k in data["knots"]],
                             [k[1] for k in data["knots"]]))

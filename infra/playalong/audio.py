@@ -158,12 +158,21 @@ def local_or_fetch(song):
 
 
 def to_wav(src, dest):
-    if os.path.exists(dest) and os.path.getmtime(dest) >= os.path.getmtime(src):
-        return dest
+    """Decode src for the aligner, cached against which file it was: removing
+    a trim swaps in the original, which is older than the wav of the cut."""
+    stamp = {"src": os.path.basename(src), "mtime": os.path.getmtime(src),
+             "sr": ANALYSIS_SR}
+    sidecar = dest + ".json"
+    if os.path.exists(dest) and os.path.exists(sidecar):
+        with open(sidecar) as f:
+            if json.load(f) == stamp:
+                return dest
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", src,
          "-ac", "1", "-ar", str(ANALYSIS_SR), dest],
         check=True)
+    with open(sidecar, "w") as f:
+        json.dump(stamp, f)
     return dest
 
 

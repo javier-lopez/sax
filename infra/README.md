@@ -13,10 +13,18 @@ directory. A song directory now holds only inputs and outputs.
 
 ./infra/run.sh reloj                      # fetch + align + render
 ./infra/run.sh reloj align preview        # re-fit and eyeball it
+./infra/run.sh test                       # the pipeline's own tests
 ```
 
 Nothing is installed on the host: `run.sh` builds `sax-playalong-infra` on first
-use and runs everything inside it as the invoking user.
+use and runs everything inside it as the invoking user. It builds only when the
+image is missing, so after editing `Dockerfile` or `requirements.txt` build it
+yourself: `docker build -t sax-playalong-infra:latest infra`, then run the tests.
+
+Python packages are pinned in `requirements.txt`. An unpinned rebuild once
+brought verovio 6.5.0, whose wheel has no Leland font and whose SVG defines
+glyphs differently: the scores came out in another face and the cursor lost its
+centring, both without an error. Both now stop the render.
 
 ## Stages
 
@@ -43,6 +51,15 @@ re-downloads and re-aligning never re-fetches. Rebuilds **replace**: the output
 video and the preview stills are cleared before they are written, and a real
 download clears the audio slot first, so two formats can never sit side by side
 for the muxer to pick between.
+
+The sync map carries a stamp of what it was built from: the `align` block
+(without its `_` notes), `source`, `trim_seconds`, and the contents of the score
+and the recording. `preview`, `clip` and `render` compare it first and re-align
+when something changed, so an `offset` edited by hand reaches the next render. A
+map with no stamp is kept if it agrees with `song.json`. With `align.lock` set
+nothing is re-aligned on its own: a map that contradicts the lock stops the run,
+and only an explicit `align` rebuilds it. A new `source` re-aligns but does not
+re-download; delete `build/audio.*` for that.
 
 ## A song directory
 
