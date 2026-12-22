@@ -1,0 +1,43 @@
+{
+  "title": "Sad Brother",
+  "credit": "Saint Seiya",
+  "instrument": "YDS-120: T5 (tenor, si bemol)",
+  "source": "https://github.com/javier-lopez/sax/releases/download/mirror/sad-brothers-saint-seiya.webm",
+  "score": "sad-brothers-saint-seiya.flat.mxl",
+  "_score": "sad-brothers-saint-seiya.mxl with its repeat written out in played order: the engine reads bars linearly and verovio times a repeat with note ids the engraving does not have",
+  "output": "sad-brothers-saint-seiya_playalong.mkv",
+  "_trim": "the source opens with a shimmer effect until 6.297s; the first note attacks at 6.045s, so the cut lands just before it and 0.25s of the effect's tail stays under that note",
+  "trim_seconds": 6.03,
+  "layout": {
+    "measures_per_row": 6,
+    "_rows": "6, not the default 4: four bars held as few as 7 notes. 8 squeezes the engraving until the eighths' flags touch the next note",
+    "countdown_label": "ESPERA",
+    "countdown_min_bars": 2,
+    "tail_seconds": 15.3,
+    "lead_seconds": 6.03,
+    "_silence": "the lead gives back as silence exactly what trim_seconds takes off; the source fades to its last frame and leaves only about 0.2s under -45 dB, so the tail lands near the 15.5s the other songs settled at",
+    "cursor_lag_seconds": 0.4,
+    "_cursor": "behind the sound, the player's own constant: with the bar exactly on the note he saw it run ahead; about one eighth at 70 bpm, which is what he described"
+  },
+  "align": {
+    "_tempo": "the score declares none; the sweep over the played form (56 bars with the repeat) gave 70.09 bpm, and a line through 214 beat onsets gives 70.00 with no drift: the track is sequenced",
+    "quarter_dur": [
+      0.857143
+    ],
+    "t0": [
+      0.0
+    ],
+    "head_bars": [
+      0
+    ],
+    "transpose": [
+      10
+    ],
+    "stretch": [],
+    "offset": 0.051,
+    "anchors": [],
+    "entry_window": null,
+    "lock": null,
+    "_offset": "measured, and the clip approved by ear: residual onsets over 214 beats, IQR 9 ms, shift control tracks; bar 1 starts on the first note of the trimmed recording"
+  }
+}

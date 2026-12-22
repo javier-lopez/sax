@@ -1,0 +1,42 @@
+{
+  "title": "Recuerdos de una noche",
+  "credit": "Los Pasteles Verdes",
+  "instrument": "YDS-120: T4 (tenor, si bemol)",
+  "source": "https://github.com/javier-lopez/sax/releases/download/mirror/recuerdos-de-una-noche-pasteles-verdes.webm",
+  "score": "recuerdos-de-una-noche-pasteles-verdes.flat.mxl",
+  "_score": "recuerdos-de-una-noche-pasteles-verdes.mxl with its repeat written out in played order: the engine reads bars linearly and verovio times a repeat with note ids the engraving does not have",
+  "output": "recuerdos-de-una-noche-pasteles-verdes_playalong.mkv",
+  "layout": {
+    "measures_per_row": 4,
+    "countdown_label": "ESPERA",
+    "countdown_min_bars": 2,
+    "tail_seconds": 13.8,
+    "lead_seconds": 7.5,
+    "_silence": "the source brings 4.5s of its own at the head and 1.7s at the tail; these land it near the 12s/15.5s the other songs settled at",
+    "cursor_lag_seconds": 0.4,
+    "_cursor": "behind the sound, the player's own constant: 0 and then 0.25 still read as slightly ahead"
+  },
+  "align": {
+    "_tempo": "the score declares 80 bpm; a line through 238 beat onsets gives 80.00 with no drift: the track is sequenced",
+    "quarter_dur": [
+      0.75
+    ],
+    "t0": [
+      2.19
+    ],
+    "head_bars": [
+      0
+    ],
+    "transpose": [
+      10
+    ],
+    "stretch": [],
+    "offset": 0.004,
+    "anchors": [],
+    "entry_window": null,
+    "lock": null,
+    "_t0": "the recording opens at 4.44s on a single pickup beat, which is beat 4 of the score's bar 1; bar 2 lands on the first full bar at 5.19s",
+    "_transpose": "the free sweep prefers +3 (0.537 against 0.469): the template treats melody notes as roots and this melody sits on the fifth. Against the chords of the recording, in C, 82% of the melody is chord tones at +10 and 51% at +3",
+    "_offset": "measured, and the clip approved by ear: residual onsets over 238 beats, IQR 6 ms, shift control tracks"
+  }
+}

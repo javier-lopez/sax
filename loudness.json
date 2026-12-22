@@ -63,8 +63,8 @@
       "true_peak_dbtp": -0.8
     },
     "hallelujah": {
-      "audio_sha256": "1701af36839a60ebb7edf5f8eb5416f1b43f42a3826ffa63f5e2868121926b5a",
-      "commit": "718cdfb",
+      "audio_sha256": "8d0b4ead01ac4503d73b8e888652ca04d06624a5763dfc228bac2ccf9ea539c0",
+      "commit": "eb32399",
       "duration_s": 218.6,
       "file": "hallelujah/hallelujah_playalong.mkv",
       "gain_db": 0.0,
@@ -102,6 +102,16 @@
       "lra": 7.2,
       "true_peak_dbtp": 0.0
     },
+    "recuerdos-de-una-noche-pasteles-verdes": {
+      "audio_sha256": "fcc8583183d2304cbe63fbd5c1d15f9b55c5a654746a239f18d000a22b3cb746",
+      "commit": "eb32399",
+      "duration_s": 208.61,
+      "file": "recuerdos-de-una-noche-pasteles-verdes/recuerdos-de-una-noche-pasteles-verdes_playalong.mkv",
+      "gain_db": 0.0,
+      "integrated_lufs": -13.0,
+      "lra": 2.9,
+      "true_peak_dbtp": 0.4
+    },
     "reloj": {
       "audio_sha256": "7cf6460628261770e3bc820a46ccf8e4401b5273741566f6f065c88d7548af7a",
       "commit": "0b005cb",
@@ -111,6 +121,16 @@
       "integrated_lufs": -15.7,
       "lra": 2.5,
       "true_peak_dbtp": 0.3
+    },
+    "sad-brothers-saint-seiya": {
+      "audio_sha256": "72aeeea3498a32868f3d5e7025beb9e4c34a4df8f400880948993a3193bb30a4",
+      "commit": "eb32399",
+      "duration_s": 221.44,
+      "file": "sad-brothers-saint-seiya/sad-brothers-saint-seiya_playalong.mkv",
+      "gain_db": 0.0,
+      "integrated_lufs": -12.2,
+      "lra": 6.6,
+      "true_peak_dbtp": 0.6
     },
     "silent-night": {
       "audio_sha256": "9b6c944daafbb97dcda81c2ba0e1e7910cd504f97b0fbd45dcc3e461a32844d5",
