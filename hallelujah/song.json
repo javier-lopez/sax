@@ -12,11 +12,15 @@
     "tail_seconds": 13.0,
     "_rows": "12/8 packs twelve eighth slots to a bar; four to a row put 37 noteheads in one, two left them adrift",
     "lead_seconds": 6.0,
+    "cursor_lag_seconds": 0.35,
+    "_cursor": "behind the sound, the player's own constant: with the bar exactly on the note he saw it run ahead; 0 was early and the old net +0.97 late",
+    "intro_seconds": 5.0,
+    "_intro": "bar 1 sounds at 6.2s of the recording and the default 8s card would cover it",
     "_silence": "source brings 6.2s of its own at the head and 2.1s at the tail; these land it near the 12s/15.5s the other songs settled at"
   },
   "align": {
     "quarter_dur": [
-      0.667
+      0.66667
     ],
     "t0": [
       6.32
@@ -28,10 +32,10 @@
       10
     ],
     "stretch": [],
-    "offset": 1.0,
+    "offset": -0.104,
     "anchors": [],
     "entry_window": null,
     "lock": null,
-    "_offset": "by ear; the entry alternates quarter and eighth, so one note is 0.667s"
+    "_offset": "measured on the onset envelope: 182 dotted-quarter beats, IQR 3ms, no drift at 90.00 bpm; bar phase confirmed by bass changes and the key change at bar 29"
   }
 }
